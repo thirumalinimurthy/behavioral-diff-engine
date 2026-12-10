@@ -1,0 +1,101 @@
+{
+    "project": "Behavioral Diff Engine",
+    "report_type": "Behavioral Change Analysis",
+    "summary": {
+        "old_functions": 2,
+        "new_functions": 2,
+        "changed_functions": 1,
+        "modified_functions": 1,
+        "added_functions": 0,
+        "deleted_functions": 0,
+        "observed_divergences": 1
+    },
+    "changes": [
+        {
+            "function": "calculate_discount",
+            "change_type": "modified",
+            "affected_callers": [],
+            "test_results": [
+                {
+                    "inputs": [
+                        1
+                    ],
+                    "old_result": {
+                        "status": "success",
+                        "output": 0.1,
+                        "error": null
+                    },
+                    "new_result": {
+                        "status": "success",
+                        "output": 0.2,
+                        "error": null
+                    },
+                    "behavior_changed": true
+                },
+                {
+                    "inputs": [
+                        10
+                    ],
+                    "old_result": {
+                        "status": "success",
+                        "output": 1.0,
+                        "error": null
+                    },
+                    "new_result": {
+                        "status": "success",
+                        "output": 2.0,
+                        "error": null
+                    },
+                    "behavior_changed": true
+                },
+                {
+                    "inputs": [
+                        100
+                    ],
+                    "old_result": {
+                        "status": "success",
+                        "output": 10.0,
+                        "error": null
+                    },
+                    "new_result": {
+                        "status": "success",
+                        "output": 20.0,
+                        "error": null
+                    },
+                    "behavior_changed": true
+                },
+                {
+                    "inputs": [
+                        500
+                    ],
+                    "old_result": {
+                        "status": "success",
+                        "output": 50.0,
+                        "error": null
+                    },
+                    "new_result": {
+                        "status": "success",
+                        "output": 100.0,
+                        "error": null
+                    },
+                    "behavior_changed": true
+                }
+            ],
+            "hypothesis": {
+                "found": true,
+                "input": 1,
+                "old_result": {
+                    "status": "success",
+                    "output": 0.1,
+                    "error": null
+                },
+                "new_result": {
+                    "status": "success",
+                    "output": 0.2,
+                    "error": null
+                }
+            },
+            "assessment": "Observed behavioral divergence; intent not established"
+        }
+    ]
+}
