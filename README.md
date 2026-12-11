@@ -1,97 +1,154 @@
 # Behavioral Diff Engine
+### Detecting Behavioural Changes Between Software Versions
 
-**A Python-based tool for detecting behavioral changes between two versions of code.**
+Behavioral Diff Engine is a software testing prototype that compares two
+versions of a Python program to identify changes in their observable
+behaviour.
 
-## The Problem
+A code change can look harmless while changing the actual output of a
+program. This project explores how differential testing, automated
+input exploration, static analysis and dependency analysis can help
+identify such changes.
 
-Traditional Git diffs show developers what lines of code changed. However, they don't directly explain how those changes affect program behavior or which dependent functions may be affected.
+## Problem
 
-The Behavioral Diff Engine explores this problem through static analysis and differential testing.
+Traditional code review focuses heavily on what changed in the source.
+However, a small modification can have consequences beyond the modified
+function.
 
-## Core Features
+Behavioral Diff Engine investigates a complementary question:
 
-- **Python Function Parsing:** Extracts function definitions using Tree-sitter.
-- **Call Graph Analysis:** Identifies relationships between functions.
-- **Blast Radius Detection:** Finds direct and indirect callers affected by a changed function.
-- **Differential Testing:** Executes old and new implementations against identical inputs.
-- **Property-Based Exploration:** Uses Hypothesis to search for inputs that expose behavioral differences.
-- **JSON Reporting:** Produces structured analysis reports.
+**Does the new version behave differently from the old version, and
+which parts of the program could be affected?**
 
-## Architecture
+## Key Features
 
-1. Parse the old and new Python versions.
-2. Identify added, deleted, and modified functions.
-3. Construct a function dependency graph.
-4. Calculate the potential blast radius of modified functions.
-5. Execute both versions with identical test inputs.
-6. Explore additional inputs using Hypothesis.
-7. Generate a structured JSON report.
+- **Source analysis:** Extracts Python function definitions and
+  information about their structure using Tree-sitter.
+- **Change detection:** Identifies added, removed and modified functions.
+- **Dependency analysis:** Builds an approximate function call graph.
+- **Impact analysis:** Uses dependency relationships to explore the
+  potential blast radius of a change.
+- **Differential testing:** Executes old and new implementations with
+  the same inputs and compares their results.
+- **Automated input exploration:** Uses Hypothesis to explore inputs
+  and discover behavioural counterexamples for supported functions.
+- **Scenario testing:** Includes predefined experiments involving
+  discount calculations, shipping thresholds, rounding and score
+  boundaries.
+- **API:** Provides a FastAPI interface for scenario operations.
+- **Interactive frontend:** Uses React and Framer Motion for the
+  visual experience.
+
+## Example Experiments
+
+| Scenario | Behaviour being investigated |
+|---|---|
+| Discount anomaly | Discount rate changes from 10% to 20% |
+| Shipping threshold | Free-shipping threshold changes from 500 to 1000 |
+| Rounding anomaly | Precision changes from 2 decimal places to 0 |
+| Boundary anomaly | Scores are capped at 100 in the new version |
+
+The engine compares both implementations using equivalent inputs and
+records whether their observable results differ.
 
 ## Technology Stack
 
-- Python
-- Tree-sitter
-- Hypothesis
-- pytest
-- JSON
+| Component | Technology |
+|---|---|
+| Core language | Python |
+| Syntax analysis | Tree-sitter |
+| Differential testing | Custom Python implementation |
+| Automated input exploration | Hypothesis |
+| Backend API | FastAPI |
+| Frontend | React |
+| Build tool | Vite |
+| UI animation | Framer Motion |
+| Testing | pytest |
 
-## Project Structure
+## Architecture
 
-```text
-behavioral-diff-engine/
-├── src/
-│   └── behavioral_diff/
-│       ├── parser.py
-│       ├── call_graph.py
-│       ├── differential.py
-│       ├── input_generator.py
-│       ├── analyzer.py
-│       └── reporter.py
-├── tests/
-│   └── test_engine.py
-├── examples/
-│   ├── old_version.py
-│   └── new_version.py
-├── reports/
-├── README.md
-└── requirements.txt
+```mermaid
+flowchart TD
+    A["Old Python Version"] --> C["Source Analysis"]
+    B["New Python Version"] --> C
+    C --> D["Function Change Detection"]
+    D --> E["Dependency / Call Graph"]
+    E --> F["Impact Analysis"]
+    D --> G["Differential Testing"]
+    G --> H["Automated Input Exploration"]
+    F --> I["Analysis Results"]
+    H --> I
+    I --> J["FastAPI"]
+    J --> K["React Interface"]
+    K --> L["Behaviour Comparison"]
 ```
 
-## Setup
+See [Architecture Documentation](docs/ARCHITECTURE.md) for more details.
 
-Clone the repository and enter its directory.
+## Installation
+
+### Requirements
+
+- Python 3.12 or a compatible newer version
+- Node.js and npm
+
+### 1. Clone the repository
 
 ```bash
-git clone YOUR_REPOSITORY_URL
+git clone https://github.com/thirumalinimurthy/behavioral-diff-engine.git
 cd behavioral-diff-engine
 ```
 
-Create and activate a virtual environment:
+### 2. Set up Python
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
+python -m pip install fastapi uvicorn tree-sitter tree-sitter-python hypothesis pytest rich
 ```
 
-Install dependencies:
+### 3. Run backend tests
 
 ```bash
-pip install -r requirements.txt
+PYTHONPATH=src pytest -v
 ```
 
-## Run the Engine
+### 4. Start the backend
 
 ```bash
-PYTHONPATH=src python -m behavioral_diff.analyzer
+PYTHONPATH=src uvicorn behavioral_diff.api:app --reload
 ```
 
-The generated report is saved at:
+The API documentation is available at:
 
-```text
-reports/behavioral_report.json
+http://127.0.0.1:8000/docs
+
+### 5. Start the frontend
+
+Open another terminal:
+
+```bash
+cd behavioral-diff-engine/frontend
+npm install
+npm run dev
 ```
 
-## Run Tests
+Open the local Vite URL shown in the terminal, usually:
+
+http://localhost:5173
+
+## Testing
+
+The initial backend test suite contains five tests covering:
+
+- Function extraction
+- Call graph construction
+- Blast-radius analysis
+- Differential execution
+- Integrated analysis
+
+Run the tests with:
 
 ```bash
 PYTHONPATH=src pytest -v
@@ -99,24 +156,39 @@ PYTHONPATH=src pytest -v
 
 ## Current Limitations
 
-This is an experimental prototype.
+This is a research-oriented prototype, not a production-grade
+verification platform.
 
-- Call graph resolution currently relies on approximate function-name matching.
-- Dynamic analysis currently supports a limited set of function signatures.
-- Hypothesis exploration currently targets integer inputs.
-- Behavioral differences do not automatically imply bugs; intended behavior must be established separately.
-- Execution is not sandboxed. Only trusted example code should be analyzed.
+- Call graph resolution is approximate and does not fully resolve
+  dynamic dispatch or complex import relationships.
+- Automated input exploration currently supports a limited set of
+  function signatures and input types.
+- A behavioural difference does not automatically mean a defect;
+  intended changes must be distinguished from regressions.
+- Arbitrary untrusted code should not be executed without a properly
+  isolated sandbox and resource restrictions.
+- Static analysis cannot guarantee that every affected dependency
+  has been discovered.
 
 ## Future Development
 
-- More accurate dependency resolution.
-- Support for additional function signatures and data types.
-- Isolated execution with resource limits.
-- Pull request integration.
-- Evidence-based AI-assisted explanation of behavioral differences.
+- Broader support for complex Python data types and function signatures.
+- More advanced dependency and data-flow analysis.
+- Regression classification and severity assessment.
+- Isolated execution for user-provided programs.
+- More extensive test generation and coverage measurement.
+- Exportable evidence reports and experiment histories.
 
 ## Project Status
 
-**Working prototype:** Core parsing, dependency analysis, differential testing, counterexample exploration, JSON reporting, and automated tests are implemented.
+**Version:** 1.0 prototype
 
-Built as an exploration of program analysis, software reliability, and automated testing.
+The project combines source analysis, differential execution,
+dependency exploration and an interactive interface into one
+experimental software testing workflow.
+
+## Author
+
+Developed as an independent Computer Science portfolio project.
+
+GitHub: https://github.com/thirumalinimurthy
